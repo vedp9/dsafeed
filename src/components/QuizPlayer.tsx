@@ -70,7 +70,8 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     } else {
       // Quiz finished
       setQuizFinished(true);
-      const finalScore = score + (selectedOption === currentQuestion.correctIndex ? 1 : 0);
+      // `score` already includes this question: handleSelectOption counted it when it was answered.
+      const finalScore = score;
       const earnedXp = Math.round((finalScore / totalQuestions) * 50) + 20;
       
       onCompleteQuiz(quizSet.id, finalScore, totalQuestions);

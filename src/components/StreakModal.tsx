@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Flame, X, Calendar as CalendarIcon, Zap, ShieldAlert, Sparkles } from 'lucide-react';
+import { REFILL_COST, daysBetween, shiftDateKey } from '../lib/progress';
 
 interface StreakModalProps {
   isOpen: boolean;
@@ -9,6 +10,7 @@ interface StreakModalProps {
   lastActiveDate: string;
   xp: number;
   onRefillStreak: () => void;
+  today: string; // learner's local YYYY-MM-DD
 }
 
 export const StreakModal: React.FC<StreakModalProps> = ({
@@ -17,43 +19,29 @@ export const StreakModal: React.FC<StreakModalProps> = ({
   streakDays,
   lastActiveDate,
   xp,
-  onRefillStreak
+  onRefillStreak,
+  today
 }) => {
   if (!isOpen) return null;
 
-  const REFILL_COST = 200;
   const canAffordRefill = xp >= REFILL_COST;
 
-  // Generate 28-day calendar based on streakDays and lastActiveDate
+  // A refill restores a streak that broke by missing one or more days.
+  const gapDays = lastActiveDate ? daysBetween(lastActiveDate, today) : 0;
+  const isStreakBroken = gapDays > 1 && streakDays > 0;
+  const canRefill = isStreakBroken && canAffordRefill;
+
+  // 28-day calendar, computed on calendar-day keys in the learner's time zone.
   const generateCalendar = () => {
     const days = [];
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const lastActive = new Date(lastActiveDate);
-    lastActive.setHours(0, 0, 0, 0);
-    
-    // Calculate if the streak is broken (more than 1 day since last active)
-    const msPerDay = 24 * 60 * 60 * 1000;
-    const diffDays = Math.floor((today.getTime() - lastActive.getTime()) / msPerDay);
-    const isStreakBroken = diffDays > 1 && streakDays > 0;
-
     for (let i = 27; i >= 0; i--) {
-      const d = new Date(today);
-      d.setDate(d.getDate() - i);
-      d.setHours(0, 0, 0, 0);
-      
-      let isActive = false;
-      const diffFromLastActive = Math.floor((lastActive.getTime() - d.getTime()) / msPerDay);
-      
-      // If the day is on or before the last active date, and within the streak window
-      if (diffFromLastActive >= 0 && diffFromLastActive < streakDays) {
-        isActive = true;
-      }
-
+      const key = shiftDateKey(today, -i);
+      const [y, m, d] = key.split('-').map(Number);
+      const diffFromLastActive = lastActiveDate ? daysBetween(key, lastActiveDate) : -1;
       days.push({
-        date: d,
-        isActive,
+        date: new Date(y, m - 1, d),
+        // On or before the last active day, and within the streak window
+        isActive: diffFromLastActive >= 0 && diffFromLastActive < streakDays,
         isToday: i === 0,
         isBroken: isStreakBroken && i === 0
       });
@@ -147,18 +135,18 @@ export const StreakModal: React.FC<StreakModalProps> = ({
               <div>
                 <h4 className="text-sm font-black text-[#101B3D]">Streak Freeze</h4>
                 <p className="text-xs text-[#8C8C8C] font-medium mt-0.5 leading-relaxed">
-                  Lost your streak or need a break tomorrow? Spend 200 XP to refill your streak and keep the fire burning!
+                  Missed a day? Spend {REFILL_COST} XP to restore your streak and keep the fire burning!
                 </p>
               </div>
             </div>
 
             <button
               onClick={() => {
-                if (canAffordRefill) onRefillStreak();
+                if (canRefill) onRefillStreak();
               }}
-              disabled={!canAffordRefill}
+              disabled={!canRefill}
               className={`w-full py-3.5 rounded-xl text-sm font-black flex items-center justify-center gap-2 transition active:scale-95 ${
-                canAffordRefill
+                canRefill
                   ? 'bg-[#101B3D] hover:bg-[#111111] text-white shadow-md'
                   : 'bg-[#EAEAEA] text-[#8C8C8C] cursor-not-allowed'
               }`}
@@ -167,7 +155,7 @@ export const StreakModal: React.FC<StreakModalProps> = ({
               Buy Refill for {REFILL_COST} XP
             </button>
             
-            {!canAffordRefill && (
+            {isStreakBroken && !canAffordRefill && (
               <p className="text-[10px] font-bold text-center text-[#F26B5B]">
                 You need {REFILL_COST - xp} more XP to buy a refill.
               </p>

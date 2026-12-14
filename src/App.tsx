@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { PlatformBadges } from './components/PlatformBadges';
@@ -37,85 +37,16 @@ import { supabase } from './lib/supabase';
 import { playUISound } from './utils/audio';
 
 import { DSA_TOPICS, QUIZ_SETS, CODE_EXERCISES, USER_BADGES } from './data/dsaData';
-import { DsaTopic, QuizSet, UserProgress, DsaCategory, UserProfile, NavTab, DailyTask, AppNotification } from './types';
+import { DsaTopic, QuizSet, UserProgress, DsaCategory, UserProfile, NavTab, AppNotification } from './types';
 import { Filter, BookOpen, Code2, HelpCircle, Sparkles, Layers, X } from 'lucide-react';
 import { useSessionState } from './hooks/useSessionState';
+import {
+  applyTaskProgress, createEmptyProgress, fromRow, localDateKey, refillStreak,
+  toRow, toggleTopicComplete,
+} from './lib/progress';
 
-const generateDailyTasks = (): DailyTask[] => {
-  return [
-    {
-      id: 'task-time',
-      description: 'Spend 7 minutes learning',
-      type: 'time',
-      target: 420,
-      progress: 0,
-      completed: false
-    },
-    {
-      id: 'task-read',
-      description: 'Read a DSA concept',
-      type: 'read',
-      target: 1,
-      progress: 0,
-      completed: false
-    },
-    {
-      id: 'task-quiz',
-      description: 'Complete a Quiz',
-      type: 'quiz',
-      target: 1,
-      progress: 0,
-      completed: false
-    }
-  ];
-};
-
-const DEMO_PROGRESS: UserProgress = {
-  streakDays: 5,
-  lastActiveDate: new Date().toISOString().split('T')[0],
-  xp: 140,
-  completedTopics: ['arrays'],
-  quizScores: {
-    'quiz-arrays': { score: 4, total: 4, percentage: 100 }
-  },
-  completedExercises: ['exercise-reverse-array'],
-  topicProgress: {
-    arrays: 100,
-    strings: 30,
-    'linked-lists': 0,
-    stacks: 40,
-    queues: 0,
-    'hash-maps': 50,
-    trees: 0,
-    graphs: 0,
-    sorting: 0,
-    searching: 0
-  },
-  unlockedBadges: [
-    'badge-first-step',
-    'badge-perfect-score',
-    'badge-streak-3',
-    'badge-code-architect',
-    'badge-array-master'
-  ],
-  dailyTasks: generateDailyTasks(),
-  monthlyPoints: 12,
-  lastTaskDate: new Date().toISOString().split('T')[0]
-};
-
-const EMPTY_PROGRESS: UserProgress = {
-  streakDays: 0,
-  lastActiveDate: new Date().toISOString().split('T')[0],
-  xp: 0,
-  completedTopics: [],
-  quizScores: {},
-  completedExercises: [],
-  unlockedBadges: [],
-  topicProgress: {},
-  dailyTasks: generateDailyTasks(),
-  monthlyPoints: 0,
-  lastTaskDate: new Date().toISOString().split('T')[0]
-};
+// Progress is written to Supabase at most once per interval; the browser copy is only a cache.
+const SAVE_INTERVAL_MS = 5000;
 
 const getPathFromTab = (tab: NavTab): string => {
   switch (tab) {
@@ -133,7 +64,7 @@ const getPathFromTab = (tab: NavTab): string => {
 const getTabFromPath = (path: string): NavTab => {
   if (path === '/' || path === '') return 'home';
   if (path.startsWith('/quiz')) return 'quiz';
-  if (path.startsWith('/concepts')) return 'concepts';
+  if (path.startsWith('/concepts') || path.startsWith('/practice')) return 'concepts';
   if (path.startsWith('/profile')) return 'profile';
   if (path.startsWith('/privacy')) return 'privacy';
   if (path.startsWith('/terms')) return 'terms';
@@ -233,7 +164,14 @@ export default function App() {
   const [difficultyFilter, setDifficultyFilter] = useState<'All' | 'Beginner' | 'Intermediate'>('All');
 
   // User Local Progress State
-  const [userProgress, setUserProgress] = useSessionState<UserProgress>('app_userProgress', DEMO_PROGRESS);
+  const [userProgress, setUserProgress] = useSessionState<UserProgress>('app_userProgress_v2', createEmptyProgress(localDateKey()));
+  // Signed-in user whose server progress has been loaded. Nothing is saved until this is set.
+  const [hydratedUserId, setHydratedUserId] = useState<string | null>(null);
+  const loadingUserIdRef = useRef<string | null>(null);
+  const hydratedUserIdRef = useRef<string | null>(null);
+  hydratedUserIdRef.current = hydratedUserId;
+  const latestProgressRef = useRef(userProgress);
+  latestProgressRef.current = userProgress;
   const [isSyncing, setIsSyncing] = useState(false);
 
   // Global UI Sound Effect for clicks and interactions
@@ -259,134 +197,121 @@ export default function App() {
     };
   }, []);
 
-  // Initialize Supabase Auth & Fetch Progress
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Supabase auth. onAuthStateChange also fires INITIAL_SESSION, so getSession() is not needed.
+  // Supabase calls are deferred out of the callback: awaiting them inside it can hang the client.
   useEffect(() => {
-    // Get initial session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      handleSession(session).finally(() => {
-        setAuthReady(true);
-      });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setTimeout(() => {
+        handleSession(session).finally(() => setAuthReady(true));
+      }, 0);
     });
-
-    // Listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      handleSession(session, event);
-    });
-
     return () => subscription.unsubscribe();
   }, []);
 
-  const handleSession = async (session: any, event?: string) => {
-    if (session?.user) {
-      
-      // Fetch profile first to get persistent avatar
-      const { data: existingProfile } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', session.user.id)
-        .single();
-        
-      const defaultAvatar = 'https://api.dicebear.com/9.x/avataaars/svg?seed=Alex&skinColor=edb98a&top=shortFlat&hairColor=2c1b18&clothing=blazerAndShirt';
+  const handleSession = async (session: any) => {
+    const userId: string | null = session?.user?.id ?? null;
 
-      const profile: UserProfile = {
-        name: existingProfile?.full_name || session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'Learner',
-        email: session.user.email || '',
-        avatar: existingProfile?.avatar_url || session.user.user_metadata?.avatar_url || defaultAvatar,
-        isLoggedIn: true
-      };
-      setUser(profile);
-      setIsAuthModalOpen(false);
-      
-      // Save profile details to a profiles table
+    if (!userId) {
+      // Signed out (or a guest). Clear the previous account's progress from this browser.
+      if (saveTimerRef.current) {
+        clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
+      hydratedUserIdRef.current = null;
+      if (loadingUserIdRef.current) {
+        setUserProgress(createEmptyProgress(localDateKey()));
+      }
+      loadingUserIdRef.current = null;
+      setHydratedUserId(null);
+      setUser(null);
+      return;
+    }
+
+    // Token refreshes and repeat events for the same user must not reload or overwrite progress.
+    if (loadingUserIdRef.current === userId) return;
+    loadingUserIdRef.current = userId;
+
+    const { data: existingProfile } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', userId)
+      .maybeSingle();
+
+    const defaultAvatar = 'https://api.dicebear.com/9.x/avataaars/svg?seed=Alex&skinColor=edb98a&top=shortFlat&hairColor=2c1b18&clothing=blazerAndShirt';
+    const profile: UserProfile = {
+      name: existingProfile?.full_name || session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'Learner',
+      email: session.user.email || '',
+      avatar: existingProfile?.avatar_url || session.user.user_metadata?.avatar_url || defaultAvatar,
+      isLoggedIn: true
+    };
+    setUser(profile);
+    setIsAuthModalOpen(false);
+
+    if (!existingProfile) {
       await supabase.from('profiles').upsert({
-        id: session.user.id,
+        id: userId,
         email: profile.email,
         full_name: profile.name,
         avatar_url: profile.avatar,
         updated_at: new Date().toISOString()
       });
-      
-      // Fetch user progress
-      const { data: progress, error } = await supabase
-        .from('user_progress')
-        .select('*')
-        .eq('user_id', session.user.id)
-        .single();
-        
-      if (progress && !error) {
-        // Load unlocked badges from localStorage as a fallback since it's not in Supabase schema
-        let savedBadges: string[] = [];
-        try {
-          const stored = localStorage.getItem(`dsafeed_badges_${session.user.id}`);
-          if (stored) savedBadges = JSON.parse(stored);
-        } catch (e) {
-          console.error(e);
-        }
-        
-        setUserProgress({
-          streakDays: progress.streak_days || 0,
-          lastActiveDate: progress.last_active_date || new Date().toISOString().split('T')[0],
-          xp: progress.xp || 0,
-          completedTopics: progress.completed_topics || [],
-          quizScores: progress.quiz_scores || {},
-          completedExercises: progress.completed_exercises || [],
-          topicProgress: progress.topic_progress || {},
-          unlockedBadges: savedBadges,
-          dailyTasks: progress.daily_tasks || generateDailyTasks(),
-          monthlyPoints: progress.monthly_points || 0,
-          lastTaskDate: progress.last_task_date || new Date().toISOString().split('T')[0]
-        });
-      } else {
-        // Initialize for new user
-        setUserProgress({ ...EMPTY_PROGRESS, unlockedBadges: [] });
-        await supabase.from('user_progress').insert({
-          user_id: session.user.id,
-          streak_days: EMPTY_PROGRESS.streakDays,
-          last_active_date: EMPTY_PROGRESS.lastActiveDate,
-          xp: EMPTY_PROGRESS.xp,
-          completed_topics: EMPTY_PROGRESS.completedTopics,
-          quiz_scores: EMPTY_PROGRESS.quizScores,
-          completed_exercises: EMPTY_PROGRESS.completedExercises,
-          topic_progress: EMPTY_PROGRESS.topicProgress,
-          updated_at: new Date().toISOString()
-        });
-      }
-
-    } else {
-      setUser(null);
-      setUserProgress(DEMO_PROGRESS);
     }
+
+    const { data: row, error } = await supabase
+      .from('user_progress')
+      .select('*')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (error) {
+      // Leave hydratedUserId unset so a failed load can never overwrite the saved progress.
+      console.error('Failed to load progress', error);
+      return;
+    }
+
+    if (row) {
+      setUserProgress(fromRow(row, localDateKey()));
+    } else {
+      const fresh = createEmptyProgress(localDateKey());
+      setUserProgress(fresh);
+      const { error: insertError } = await supabase.from('user_progress').upsert(toRow(fresh, userId));
+      if (insertError) console.error('Failed to create progress', insertError);
+    }
+    setHydratedUserId(userId);
   };
 
-  const syncProgressToSupabase = async (newProgress: UserProgress) => {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session?.user) return;
-    
+  // The only place progress is written to Supabase: at most once per SAVE_INTERVAL_MS,
+  // always the latest state, and only after that user's saved progress has loaded.
+  const saveProgressNow = async () => {
+    saveTimerRef.current = null;
+    // Read refs, not render values: this runs from a timer after later renders.
+    const userId = hydratedUserIdRef.current;
+    if (!userId) return;
     setIsSyncing(true);
-    
-    // Save badges to localStorage as fallback
-    try {
-      localStorage.setItem(`dsafeed_badges_${session.user.id}`, JSON.stringify(newProgress.unlockedBadges || []));
-    } catch (e) {
-      console.error(e);
-    }
-
-    const { error } = await supabase.from('user_progress').upsert({
-      user_id: session.user.id,
-      streak_days: newProgress.streakDays,
-      last_active_date: newProgress.lastActiveDate,
-      xp: newProgress.xp,
-      completed_topics: newProgress.completedTopics,
-      quiz_scores: newProgress.quizScores,
-      completed_exercises: newProgress.completedExercises,
-      topic_progress: newProgress.topicProgress,
-      updated_at: new Date().toISOString()
-    });
-    if (error) {
-      console.error('Supabase Upsert Error:', error);
-    }
+    const { error } = await supabase
+      .from('user_progress')
+      .upsert(toRow(latestProgressRef.current, userId));
+    if (error) console.error('Supabase Upsert Error:', error);
     setIsSyncing(false);
   };
+
+  useEffect(() => {
+    if (!hydratedUserId || saveTimerRef.current) return;
+    saveTimerRef.current = setTimeout(saveProgressNow, SAVE_INTERVAL_MS);
+  }, [userProgress, hydratedUserId]);
+
+  useEffect(() => {
+    const flush = () => {
+      if (document.visibilityState === 'hidden' && saveTimerRef.current) {
+        clearTimeout(saveTimerRef.current);
+        saveProgressNow();
+      }
+    };
+    document.addEventListener('visibilitychange', flush);
+    return () => document.removeEventListener('visibilitychange', flush);
+  }, [hydratedUserId]);
 
   // Scroll to Master Topics Section
   const scrollToTopicsSection = () => {
@@ -399,84 +324,7 @@ export default function App() {
 
   // Helper to mark a daily task as complete
   const markTaskProgress = (taskType: 'time' | 'read' | 'quiz', amount = 1) => {
-    setUserProgress(prev => {
-      const today = new Date().toISOString().split('T')[0];
-      
-      // Real-time streak calculation
-      let newStreak = prev.streakDays;
-      let newLastActive = prev.lastActiveDate;
-      let streakUpdated = false;
-
-      if (newLastActive !== today) {
-        if (!newLastActive) {
-          newStreak = 1;
-        } else {
-          const lastDate = new Date(newLastActive);
-          const currDate = new Date(today);
-          const diffTime = Date.UTC(currDate.getFullYear(), currDate.getMonth(), currDate.getDate()) - 
-                           Date.UTC(lastDate.getFullYear(), lastDate.getMonth(), lastDate.getDate());
-          const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-          
-          if (diffDays === 1) {
-            newStreak += 1;
-          } else if (diffDays > 1 || diffDays < 0) {
-            newStreak = 1;
-          }
-        }
-        newLastActive = today;
-        streakUpdated = true;
-      }
-
-      let tasks = prev.dailyTasks;
-      let mPoints = prev.monthlyPoints;
-      
-      // Reset tasks if it's a new day
-      if (prev.lastTaskDate !== today) {
-        tasks = generateDailyTasks();
-      }
-
-      let allCompletedBefore = tasks.every(t => t.completed);
-      let updated = false;
-
-      const newTasks = tasks.map(t => {
-        if (t.type === taskType && !t.completed) {
-          const newProgress = Math.min(t.progress + amount, t.target);
-          const completed = newProgress >= t.target;
-          if (newProgress !== t.progress) updated = true;
-          return { ...t, progress: newProgress, completed };
-        }
-        return t;
-      });
-
-      if (!updated && !streakUpdated && prev.lastTaskDate === today) return prev; // No changes
-
-      // If all tasks are completed just now, add 1 monthly point
-      const allCompletedNow = newTasks.every(t => t.completed);
-      if (!allCompletedBefore && allCompletedNow) {
-        mPoints += 1;
-      }
-
-      const next = {
-        ...prev,
-        streakDays: newStreak,
-        lastActiveDate: newLastActive,
-        dailyTasks: newTasks,
-        monthlyPoints: mPoints,
-        lastTaskDate: today
-      };
-
-      // Only sync to supabase under specific conditions for 'time' tasks to prevent spamming
-      const isTimeTask = taskType === 'time';
-      const timeTask = newTasks.find(t => t.type === 'time');
-      const timeCompletedNow = timeTask?.completed && !tasks.find(t => t.type === 'time')?.completed;
-      const hitMinuteMilestone = isTimeTask && (timeTask?.progress || 0) % 60 === 0;
-
-      if (!isTimeTask || timeCompletedNow || hitMinuteMilestone || streakUpdated) {
-        syncProgressToSupabase(next);
-      }
-
-      return next;
-    });
+    setUserProgress(prev => applyTaskProgress(prev, taskType, amount, localDateKey()));
   };
 
   // Track daily time spent (7 min = 420 sec)
@@ -491,7 +339,7 @@ export default function App() {
   // Handlers for Start Learning CTA
   const handleStartLearning = () => {
     if (user?.isLoggedIn) {
-      navigate('/practice');
+      navigate('/concepts');
     } else {
       setShowOnboarding(true);
     }
@@ -512,21 +360,7 @@ export default function App() {
   };
 
   const handleRefillStreak = () => {
-    if (userProgress.xp < 500) return;
-    
-    // Save the streak by setting last active date to yesterday
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    const yesterdayStr = yesterday.toISOString().split('T')[0];
-
-    const newProgress = {
-      ...userProgress,
-      xp: userProgress.xp - 200,
-      lastActiveDate: yesterdayStr
-    };
-    
-    setUserProgress(newProgress);
-    syncProgressToSupabase(newProgress);
+    setUserProgress(prev => refillStreak(prev, localDateKey()));
     setIsStreakModalOpen(false);
   };
 
@@ -567,6 +401,11 @@ export default function App() {
   };
 
   const confirmSignOut = async () => {
+    // Save anything still waiting for the next interval before the session ends.
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
+      await saveProgressNow();
+    }
     await supabase.auth.signOut();
     navigate('/');
     setSelectedTopic(null);
@@ -575,39 +414,14 @@ export default function App() {
 
   // Handlers for XP & Progress Updates
   const handleAddXp = (amount: number) => {
-    setUserProgress(prev => {
-      const next = { ...prev, xp: prev.xp + amount };
-      syncProgressToSupabase(next);
-      return next;
-    });
+    setUserProgress(prev => ({ ...prev, xp: prev.xp + amount }));
   };
 
   const handleToggleCompleteTopic = (topicId: DsaCategory) => {
-    const isCompleted = userProgress.completedTopics.includes(topicId);
-    if (!isCompleted) {
+    if (!userProgress.completedTopics.includes(topicId)) {
       addNotification('Topic Mastered!', 'Excellent work finishing this topic! You earned 50 XP.', 'badge_earned');
-      handleAddXp(50);
     }
-    
-    setUserProgress(prev => {
-      const isCurrentlyCompleted = prev.completedTopics.includes(topicId);
-      const updatedTopics = isCurrentlyCompleted
-        ? prev.completedTopics.filter(id => id !== topicId)
-        : [...prev.completedTopics, topicId];
-
-      const updatedTopicProgress = {
-        ...prev.topicProgress,
-        [topicId]: isCurrentlyCompleted ? 0 : 100
-      };
-
-      const next = {
-        ...prev,
-        completedTopics: updatedTopics,
-        topicProgress: updatedTopicProgress
-      };
-      syncProgressToSupabase(next);
-      return next;
-    });
+    setUserProgress(prev => toggleTopicComplete(prev, topicId));
   };
 
   const handleQuizComplete = (quizId: string, score: number, total: number) => {
@@ -615,8 +429,7 @@ export default function App() {
     
     // Show popup
     if (percentage >= 70) {
-      addNotification('Quiz Mastered!', `You scored ${percentage}% on the quiz! You earned 30 XP.`, 'badge_earned');
-      handleAddXp(30);
+      addNotification('Quiz Mastered!', `You scored ${percentage}% on the quiz!`, 'badge_earned');
     }
 
     // Check if this unlocks a new level (since any completion unlocks the next)
@@ -674,7 +487,6 @@ export default function App() {
         completedTopics: updatedTopics,
         topicProgress: updatedProgress
       };
-      syncProgressToSupabase(next);
       return next;
     });
   };
@@ -691,15 +503,13 @@ export default function App() {
         ...prev,
         completedExercises: [...prev.completedExercises, exerciseId]
       };
-      syncProgressToSupabase(next);
       return next;
     });
   };
 
   const handleResetProgress = () => {
     if (window.confirm('Reset your learning streak, scores, and XP?')) {
-      setUserProgress(EMPTY_PROGRESS);
-      syncProgressToSupabase(EMPTY_PROGRESS);
+      setUserProgress(createEmptyProgress(localDateKey()));
     }
   };
 
@@ -755,7 +565,6 @@ export default function App() {
 
       setUserProgress(prev => {
         const next = { ...prev, unlockedBadges: Array.from(newUnlocked) };
-        syncProgressToSupabase(next);
         return next;
       });
     }
@@ -1034,7 +843,10 @@ export default function App() {
             setSelectedTopic(null);
             setQuizTopicLevels(topicId);
           }}
-          onStartPractice={() => handleTabChange('practice')}
+          onStartPractice={(topicId) => {
+            setSelectedTopic(null);
+            setQuizTopicLevels(topicId);
+          }}
           isCompleted={userProgress.completedTopics.includes(selectedTopic.id)}
           onToggleComplete={handleToggleCompleteTopic}
         />
@@ -1093,6 +905,7 @@ export default function App() {
         lastActiveDate={userProgress.lastActiveDate}
         xp={userProgress.xp}
         onRefillStreak={handleRefillStreak}
+        today={localDateKey()}
       />
 
       {/* Clear Notifications Confirmation Modal */}
