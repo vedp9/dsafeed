@@ -5,5 +5,6 @@
 - [x] 4. Quiz score fix, StreakModal on date keys
 - [x] 5. Practice routes
 - [x] 6. Migration for missing columns
-- [x] 7. CI: lint, tests in UTC and IST, build
-- [ ] 8. Run the migration on staging, then a 7-day manual streak check
+- [x] 7. Quiz bank integrity test; fix 60 sets that claimed 10 questions but hold 7
+- [x] 8. CI: lint, tests in UTC and IST, build
+- [ ] 9. Run the migration on staging, then a 7-day manual streak check

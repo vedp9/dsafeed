@@ -18807,7 +18807,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "dp",
     "difficulty": "Beginner",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-dp-set-1-q1",
@@ -18901,7 +18901,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "dp",
     "difficulty": "Beginner",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-dp-set-2-q1",
@@ -18995,7 +18995,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "dp",
     "difficulty": "Beginner",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-dp-set-3-q1",
@@ -19089,7 +19089,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "dp",
     "difficulty": "Beginner",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-dp-set-4-q1",
@@ -19183,7 +19183,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "dp",
     "difficulty": "Beginner",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-dp-set-5-q1",
@@ -19277,7 +19277,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "dp",
     "difficulty": "Beginner",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-dp-set-6-q1",
@@ -19371,7 +19371,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "dp",
     "difficulty": "Intermediate",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-dp-set-7-q1",
@@ -19465,7 +19465,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "dp",
     "difficulty": "Intermediate",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-dp-set-8-q1",
@@ -19559,7 +19559,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "dp",
     "difficulty": "Intermediate",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-dp-set-9-q1",
@@ -19653,7 +19653,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "dp",
     "difficulty": "Intermediate",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-dp-set-10-q1",
@@ -19747,7 +19747,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "dp",
     "difficulty": "Intermediate",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-dp-set-11-q1",
@@ -19841,7 +19841,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "dp",
     "difficulty": "Intermediate",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-dp-set-12-q1",
@@ -19935,7 +19935,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "dp",
     "difficulty": "Intermediate",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-dp-set-13-q1",
@@ -20029,7 +20029,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "dp",
     "difficulty": "Intermediate",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-dp-set-14-q1",
@@ -20123,7 +20123,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "dp",
     "difficulty": "Advanced",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-dp-set-15-q1",
@@ -20217,7 +20217,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "dp",
     "difficulty": "Advanced",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-dp-set-16-q1",
@@ -20311,7 +20311,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "dp",
     "difficulty": "Advanced",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-dp-set-17-q1",
@@ -20405,7 +20405,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "dp",
     "difficulty": "Advanced",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-dp-set-18-q1",
@@ -20499,7 +20499,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "dp",
     "difficulty": "Advanced",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-dp-set-19-q1",
@@ -20593,7 +20593,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "dp",
     "difficulty": "Advanced",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-dp-set-20-q1",
@@ -20687,7 +20687,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "backtracking",
     "difficulty": "Beginner",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-backtracking-set-1-q1",
@@ -20781,7 +20781,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "backtracking",
     "difficulty": "Beginner",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-backtracking-set-2-q1",
@@ -20875,7 +20875,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "backtracking",
     "difficulty": "Beginner",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-backtracking-set-3-q1",
@@ -20969,7 +20969,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "backtracking",
     "difficulty": "Beginner",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-backtracking-set-4-q1",
@@ -21063,7 +21063,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "backtracking",
     "difficulty": "Beginner",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-backtracking-set-5-q1",
@@ -21157,7 +21157,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "backtracking",
     "difficulty": "Beginner",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-backtracking-set-6-q1",
@@ -21251,7 +21251,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "backtracking",
     "difficulty": "Intermediate",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-backtracking-set-7-q1",
@@ -21345,7 +21345,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "backtracking",
     "difficulty": "Intermediate",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-backtracking-set-8-q1",
@@ -21439,7 +21439,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "backtracking",
     "difficulty": "Intermediate",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-backtracking-set-9-q1",
@@ -21533,7 +21533,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "backtracking",
     "difficulty": "Intermediate",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-backtracking-set-10-q1",
@@ -21627,7 +21627,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "backtracking",
     "difficulty": "Intermediate",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-backtracking-set-11-q1",
@@ -21721,7 +21721,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "backtracking",
     "difficulty": "Intermediate",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-backtracking-set-12-q1",
@@ -21815,7 +21815,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "backtracking",
     "difficulty": "Intermediate",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-backtracking-set-13-q1",
@@ -21909,7 +21909,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "backtracking",
     "difficulty": "Intermediate",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-backtracking-set-14-q1",
@@ -22003,7 +22003,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "backtracking",
     "difficulty": "Advanced",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-backtracking-set-15-q1",
@@ -22097,7 +22097,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "backtracking",
     "difficulty": "Advanced",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-backtracking-set-16-q1",
@@ -22191,7 +22191,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "backtracking",
     "difficulty": "Advanced",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-backtracking-set-17-q1",
@@ -22285,7 +22285,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "backtracking",
     "difficulty": "Advanced",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-backtracking-set-18-q1",
@@ -22379,7 +22379,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "backtracking",
     "difficulty": "Advanced",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-backtracking-set-19-q1",
@@ -22473,7 +22473,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "backtracking",
     "difficulty": "Advanced",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-backtracking-set-20-q1",
@@ -22567,7 +22567,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "greedy",
     "difficulty": "Beginner",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-greedy-set-1-q1",
@@ -22661,7 +22661,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "greedy",
     "difficulty": "Beginner",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-greedy-set-2-q1",
@@ -22755,7 +22755,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "greedy",
     "difficulty": "Beginner",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-greedy-set-3-q1",
@@ -22849,7 +22849,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "greedy",
     "difficulty": "Beginner",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-greedy-set-4-q1",
@@ -22943,7 +22943,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "greedy",
     "difficulty": "Beginner",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-greedy-set-5-q1",
@@ -23037,7 +23037,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "greedy",
     "difficulty": "Beginner",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-greedy-set-6-q1",
@@ -23131,7 +23131,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "greedy",
     "difficulty": "Intermediate",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-greedy-set-7-q1",
@@ -23225,7 +23225,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "greedy",
     "difficulty": "Intermediate",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-greedy-set-8-q1",
@@ -23319,7 +23319,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "greedy",
     "difficulty": "Intermediate",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-greedy-set-9-q1",
@@ -23413,7 +23413,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "greedy",
     "difficulty": "Intermediate",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-greedy-set-10-q1",
@@ -23507,7 +23507,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "greedy",
     "difficulty": "Intermediate",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-greedy-set-11-q1",
@@ -23601,7 +23601,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "greedy",
     "difficulty": "Intermediate",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-greedy-set-12-q1",
@@ -23695,7 +23695,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "greedy",
     "difficulty": "Intermediate",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-greedy-set-13-q1",
@@ -23789,7 +23789,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "greedy",
     "difficulty": "Intermediate",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-greedy-set-14-q1",
@@ -23883,7 +23883,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "greedy",
     "difficulty": "Advanced",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-greedy-set-15-q1",
@@ -23977,7 +23977,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "greedy",
     "difficulty": "Advanced",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-greedy-set-16-q1",
@@ -24071,7 +24071,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "greedy",
     "difficulty": "Advanced",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-greedy-set-17-q1",
@@ -24165,7 +24165,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "greedy",
     "difficulty": "Advanced",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-greedy-set-18-q1",
@@ -24259,7 +24259,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "greedy",
     "difficulty": "Advanced",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-greedy-set-19-q1",
@@ -24353,7 +24353,7 @@ export const EXPANDED_QUIZ_SETS: QuizSet[] = [
     "topicId": "greedy",
     "difficulty": "Advanced",
     "subtitle": "Practice Set",
-    "questionCount": 10,
+    "questionCount": 7,
     "questions": [
       {
         "id": "quiz-greedy-set-20-q1",
